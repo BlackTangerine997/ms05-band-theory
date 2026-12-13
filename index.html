@@ -385,6 +385,127 @@ $('ctl').addEventListener('input', () => refreshLesson());
 window.sim = { P, STEPS, setStep };
 })();
 </script>
+<script id="quizdata">window.__QUIZ={"items": [{"q": "N 个原子靠近形成晶体时,每个原子的一个能级会:", "o": ["分裂成 N 个靠得很近的能级,形成能带", "保持不变", "合并成一个能级", "分裂成 2 个能级"], "a": 0, "why": "原子间电子云重叠使能级分裂,N 很大(10²³)时能级间隔极小,看作连续的能带;能带内每个能级可容纳 2 个电子。", "step": 0}, {"q": "满带中的电子为什么不导电?", "o": ["满带内所有状态都被占满,电子无法获得净动量,总电流为零", "满带电子没有电荷", "满带里的电子质量无限大", "满带电子被晶格束缚"], "a": 0, "why": "外加电场想让电子加速到更高 k 态,但这些态已被占据(泡利不相容),电子只能互相交换,不产生净电流。", "step": 1}, {"q": "价带全满、禁带宽度 Eg ≈ 5.5 eV 的金刚石是绝缘体,硅(Eg ≈ 1.12 eV)是半导体,二者的本质区别是:", "o": ["禁带宽度不同,室温热激发到导带的电子数差别极大", "硅有未满的价带", "金刚石是金属键", "硅中没有共价键"], "a": 0, "why": "室温 kT ≈ 0.026 eV,激发到导带的电子数 ∝ exp(−Eg/2kT),Eg 相差 4 eV 就是 10³⁴ 倍的差别。", "step": 1}, {"q": "二价金属镁(3s² 全满)能导电,是因为:", "o": ["3s 带与 3p 带相互交叠,电子可以进入未满的态", "镁有 3 个价电子", "镁的 3s 带是半满的", "镁中有自由的原子"], "a": 0, "why": "按价电子数 3s 带应全满,但它与上面的 3p 带能量交叠,成为部分占据的混合带,所以是导体。", "step": 2}, {"q": "金刚石结构的能带由 sp³ 杂化形成。其价带和导带分别对应:", "o": ["成键态和反键态", "成键态和孤对态", "s 态和 d 态", "全是反键态"], "a": 0, "why": "四个 sp³ 轨道在近邻间形成成键(低)和反键(高)两组带,价电子刚好填满成键带,中间是宽禁带。", "step": 3}, {"q": "本征半导体中随温度升高,载流子浓度:", "o": ["按 exp(−Eg/2kT) 快速增大", "线性增大", "基本不变", "减小"], "a": 0, "why": "本征激发的电子–空穴对数 n_i ∝ T^(3/2) exp(−Eg/2kT),指数项起主导,所以半导体电导率随温度升高。", "step": 4}, {"q": "在硅中掺入磷(5 价)得到 n 型半导体,磷的施主能级位于:", "o": ["靠近导带底的禁带中", "靠近价带顶的禁带中", "禁带正中央", "导带内部"], "a": 0, "why": "施主多出的一个电子束缚很弱(约 0.04 eV),室温下几乎全部被激发到导带,贡献自由电子。", "step": 5}, {"q": "硅中掺入硼(3 价)得到 p 型半导体,其多数载流子是:", "o": ["空穴", "电子", "离子", "声子"], "a": 0, "why": "硼受主能级靠近价带顶,价带电子容易跃入受主能级,留下空穴成为多子。", "step": 5}, {"q": "下列半导体中属于直接带隙、适合做发光二极管和激光器的是:", "o": ["GaAs", "Si", "Ge", "金刚石"], "a": 0, "why": "直接带隙材料的导带底与价带顶在 k 空间同一位置,电子–空穴复合可直接发光;硅锗是间接带隙,发光效率很低。", "step": 6}]};</script>
+<script id="quizmod">
+/* 随堂练习模块:读取 window.__QUIZ = {items:[...]},在页面底部生成“检验学习成果”面板。
+   题型 choice:{q,o:[选项...],a:正确下标,why:判据,step:对应演示步骤}
+   题型 num   :{q,num:正确数值,tol:相对容差(默认0.05),unit:'单位',why,step}
+   特点:先判断再选择 · 即时给出判据 · 只计首次作答 · 题号导航着色 · 回看对应演示 · 错题回顾 · 选项随机顺序
+   · 数值计算题 · 进度本地保存 · 键盘(1-4 选择,←/→ 换题) · 保存离线版 */
+(function () {
+  var Q = window.__QUIZ; if (!Q || !Q.items || !Q.items.length || window.__quizBuilt) return; window.__quizBuilt = true;
+  var items = Q.items, N = items.length;
+  var key = 'quiz:' + (location.pathname || '') + ':' + (document.title || '').slice(0, 20);
+  var st = { cur: 0, res: [], ord: [], tries: 0 };
+  try { var sv = JSON.parse(localStorage.getItem(key) || 'null'); if (sv && sv.res && sv.res.length === N) { st.res = sv.res; st.tries = sv.tries || 0; } } catch (e) {}
+  if (!st.res.length) st.res = items.map(function () { return null; });
+  function save() { try { localStorage.setItem(key, JSON.stringify({ res: st.res, tries: st.tries })); } catch (e) {} }
+  function shuffle(n, seed) { var a = [], i; for (i = 0; i < n; i++) a.push(i); var s = seed * 9301 + 49297; for (i = n - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; var j = Math.floor(s / 233280 * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function ordFor(i) { var it = items[i]; if (it.num !== undefined) return null; return it.keep ? it.o.map(function (_, k) { return k; }) : shuffle(it.o.length, (i + 1) * 7 + st.tries * 13); }
+  function fmtN(v) { var a = Math.abs(v); if (a !== 0 && (a < 1e-3 || a >= 1e6)) { var e = Math.floor(Math.log10(a)), m = v / Math.pow(10, e), sp = String(e).replace('-', '⁻').replace(/\d/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]; }); return (+m.toPrecision(3)) + '×10' + sp; } return '' + (+v.toPrecision(6)); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var css = document.createElement('style');
+  css.textContent = '#quiz{margin-top:16px}#quiz h2{margin:0 0 4px}#quiz .qhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}' +
+    '#quiz .qsub{color:var(--muted,#667);font-size:13px;margin:2px 0 10px}#quiz .qnav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}' +
+    '#quiz .qn{min-width:34px;height:34px;border-radius:8px;border:1px solid var(--line,#ccd);background:var(--surface,#fff);color:inherit;font:inherit;cursor:pointer}' +
+    '#quiz .qn.cur{outline:2px solid var(--accent,#46b);outline-offset:1px}#quiz .qn.ok{background:#dff3e4;border-color:#6bbf84;color:#17632d}#quiz .qn.bad{background:#fde3e0;border-color:#e08a82;color:#8c2118}' +
+    '@media(prefers-color-scheme:dark){#quiz .qn.ok{background:#173a22;color:#9fe0b2}#quiz .qn.bad{background:#451d19;color:#f2a8a0}}' +
+    '#quiz .qs{font-size:13px;color:var(--muted,#667);margin-left:auto}#quiz .qstem{font-size:16px;line-height:1.7;margin:6px 0 10px;font-weight:600}' +
+    '#quiz .qopt{display:block;width:100%;text-align:left;padding:9px 12px;margin:6px 0;border-radius:9px;border:1px solid var(--line,#ccd);background:var(--surface-2,#f6f6fa);color:inherit;font:inherit;cursor:pointer;line-height:1.55}' +
+    '#quiz .qopt:hover:not([disabled]){border-color:var(--accent,#46b)}#quiz .qopt b{margin-right:8px;color:var(--muted,#667)}' +
+    '#quiz .qopt.right{background:#dff3e4;border-color:#6bbf84;color:#17632d}#quiz .qopt.wrong{background:#fde3e0;border-color:#e08a82;color:#8c2118}' +
+    '@media(prefers-color-scheme:dark){#quiz .qopt.right{background:#173a22;color:#9fe0b2}#quiz .qopt.wrong{background:#451d19;color:#f2a8a0}}' +
+    '#quiz .qfb{margin-top:10px;padding:10px 12px;border-radius:9px;border:1px solid var(--line,#ccd);background:var(--surface-2,#f6f6fa);line-height:1.7;font-size:14px}' +
+    '#quiz .qfb.ok{border-color:#6bbf84}#quiz .qfb.bad{border-color:#e08a82}#quiz .qfb b.t{display:block;margin-bottom:2px}' +
+    '#quiz .qbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#quiz .qb{padding:7px 14px;border-radius:9px;border:1px solid var(--line,#ccd);background:var(--surface,#fff);color:inherit;font:inherit;cursor:pointer}' +
+    '#quiz .qb.main{background:var(--accent,#46b);color:var(--accent-ink,#fff);border-color:transparent}#quiz input.qnum{padding:8px 10px;border-radius:9px;border:1px solid var(--line,#ccd);background:var(--surface,#fff);color:inherit;font:inherit;width:160px}' +
+    '#quiz .qsum li{margin:4px 0}@media(prefers-reduced-motion:no-preference){#quiz .qfb{animation:qin .18s ease-out}@keyframes qin{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}}';
+  document.head.appendChild(css);
+  var sec = document.createElement('section'); sec.className = 'card'; sec.id = 'quiz'; sec.setAttribute('aria-label', '随堂练习');
+  var anchor = document.querySelector('.wrap') || document.body; anchor.appendChild(sec);
+  function score() { var r = 0, w = 0; st.res.forEach(function (x) { if (x) { if (x.ok) r++; else w++; } }); return { r: r, w: w, done: r + w }; }
+  function render() {
+    var i = st.cur, it = items[i], rs = st.res[i], sc = score(), h = '';
+    h += '<div class="qhead"><div><h2>随堂练习 · 检验学习成果</h2><div class="qsub">先在心里判断,再作答;作答后给出判据。只计每题首次作答。' + (Q.note ? esc(Q.note) : '') + '</div></div>' +
+      '<div><button class="qb" id="qOff" title="把当前页面保存成单个 HTML 文件,断网也能用">保存离线版</button></div></div>';
+    h += '<div class="qnav" role="group" aria-label="题号">' + items.map(function (_, k) { var c = st.res[k] ? (st.res[k].ok ? 'ok' : 'bad') : ''; return '<button class="qn ' + c + (k === i ? ' cur' : '') + '" data-k="' + k + '" aria-label="第' + (k + 1) + '题' + (c === 'ok' ? '已答对' : c === 'bad' ? '已答错' : '未作答') + '">' + (k + 1) + '</button>'; }).join('') +
+      '<span class="qs">答对 ' + sc.r + ' / ' + N + (sc.done ? '(已答 ' + sc.done + ')' : '') + '</span></div>';
+    h += '<div class="qstem">第 ' + (i + 1) + ' / ' + N + ' 题 · ' + esc(it.q) + '</div>';
+    if (it.num !== undefined) {
+      var dis = rs ? ' disabled' : '';
+      h += '<div><input class="qnum" id="qNum" type="text" inputmode="decimal" placeholder="填写数值' + (it.unit ? '(' + esc(it.unit) + ')' : '') + '" value="' + (rs && rs.val !== undefined ? esc(rs.val) : '') + '"' + dis + ' aria-label="答案"> ' + (it.unit ? '<span>' + esc(it.unit) + '</span> ' : '') + (rs ? '' : '<button class="qb main" id="qSub">提交</button>') + '</div>';
+    } else {
+      st.ord[i] = st.ord[i] || ordFor(i);
+      h += '<div role="group" aria-label="选项">' + st.ord[i].map(function (oi, k) {
+        var cls = '', dis = '';
+        if (rs) { dis = ' disabled'; if (oi === it.a) cls = ' right'; else if (rs.pick === oi) cls = ' wrong'; }
+        return '<button class="qopt' + cls + '" data-o="' + oi + '"' + dis + '><b>' + 'ABCDEF'[k] + '</b>' + esc(it.o[oi]) + '</button>';
+      }).join('') + '</div>';
+    }
+    if (rs) {
+      var ans = it.num !== undefined ? ('参考答案 ' + fmtN(it.num) + (it.unit ? ' ' + esc(it.unit) : '') + '(允许误差 ±' + Math.round((it.tol || 0.05) * 100) + '%)') : ('正确答案是 ' + 'ABCDEF'[st.ord[i].indexOf(it.a)] + '. ' + esc(it.o[it.a]));
+      h += '<div class="qfb ' + (rs.ok ? 'ok' : 'bad') + '" role="status"><b class="t">' + (rs.ok ? '✓ 答对了' : '✗ 答错了') + ' · ' + ans + '</b>' + esc(it.why || '') + '</div>';
+    } else h += '<div class="qsub" style="margin-top:10px">' + (it.num !== undefined ? '算出数值再提交,可以用科学记数法(如 1.2e-3)。' : '选择一项查看判断依据。(键盘:数字键 1–' + it.o.length + ' 选择,←/→ 换题)') + '</div>';
+    h += '<div class="qbtns">';
+    if (typeof it.step === 'number' && window.sim && window.sim.setStep) h += '<button class="qb" id="qBack">回看对应演示 · 第 ' + (it.step + 1) + ' 步</button>';
+    if (rs && i < N - 1) h += '<button class="qb main" id="qNext">下一题</button>';
+    if (rs && i === N - 1 || sc.done === N) h += '<button class="qb main" id="qEnd">查看本页小结</button>';
+    h += '</div>';
+    if (st.showSum) {
+      var wrong = []; st.res.forEach(function (x, k) { if (x && !x.ok) wrong.push(k); }); var un = []; st.res.forEach(function (x, k) { if (!x) un.push(k + 1); });
+      h += '<div class="qfb qsum"><b class="t">本页小结:答对 ' + sc.r + ' / ' + N + '</b>';
+      if (un.length) h += '<div>还有未作答的题:第 ' + un.join('、') + ' 题。</div>';
+      if (wrong.length) { h += '<div>建议回看(按错题对应的演示步骤):</div><ul>' + wrong.map(function (k) { var s = items[k].step; return '<li>第 ' + (k + 1) + ' 题' + (typeof s === 'number' ? ' → 演示第 ' + (s + 1) + ' 步 <button class="qb" data-back="' + s + '">跳转</button>' : '') + '</li>'; }).join('') + '</ul>'; }
+      else if (!un.length) h += '<div>全部答对,可以进入下一页了。</div>';
+      h += '<div class="qbtns"><button class="qb" id="qRetry">重练(选项顺序会重新打乱)</button><button class="qb" id="qClr">清除本页记录</button></div></div>';
+    }
+    sec.innerHTML = h; bind();
+  }
+  function answer(pick, val) {
+    var i = st.cur, it = items[i]; if (st.res[i]) return; var ok;
+    if (it.num !== undefined) { var v = parseFloat(String(val).replace(/[,，\s]/g, '').replace(/[−–]/g, '-').replace('×10^', 'e').replace('×10', 'e')); if (isNaN(v)) { var el = document.getElementById('qNum'); if (el) { el.focus(); el.style.borderColor = '#d33'; } return; } var tol = it.tol || 0.05; ok = Math.abs(v - it.num) <= Math.abs(it.num) * tol + 1e-12; st.res[i] = { ok: ok, val: String(val) }; }
+    else { ok = pick === it.a; st.res[i] = { ok: ok, pick: pick }; }
+    save(); render(); var fb = sec.querySelector('.qfb'); if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function go(k) { st.cur = Math.max(0, Math.min(N - 1, k)); st.showSum = false; render(); }
+  function bind() {
+    sec.querySelectorAll('.qn').forEach(function (b) { b.onclick = function () { go(+b.dataset.k); }; });
+    sec.querySelectorAll('.qopt').forEach(function (b) { b.onclick = function () { answer(+b.dataset.o); }; });
+    var s = document.getElementById('qSub'); if (s) s.onclick = function () { answer(null, document.getElementById('qNum').value); };
+    var nm = document.getElementById('qNum'); if (nm) nm.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); answer(null, nm.value); } e.stopPropagation(); };
+    var nx = document.getElementById('qNext'); if (nx) nx.onclick = function () { go(st.cur + 1); };
+    var en = document.getElementById('qEnd'); if (en) en.onclick = function () { st.showSum = true; render(); };
+    function jump(s) { try { window.sim.setStep(s); } catch (e) {} window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    var bk = document.getElementById('qBack'); if (bk) bk.onclick = function () { jump(items[st.cur].step); };
+    sec.querySelectorAll('[data-back]').forEach(function (b) { b.onclick = function () { jump(+b.dataset.back); }; });
+    var rt = document.getElementById('qRetry'); if (rt) rt.onclick = function () { st.tries++; st.res = items.map(function () { return null; }); st.ord = []; st.cur = 0; st.showSum = false; save(); render(); };
+    var cl = document.getElementById('qClr'); if (cl) cl.onclick = function () { try { localStorage.removeItem(key); } catch (e) {} st.res = items.map(function () { return null; }); st.ord = []; st.cur = 0; st.showSum = false; render(); };
+    var off = document.getElementById('qOff'); if (off) off.onclick = function () { var html = '<!doctype html>\n' + document.documentElement.outerHTML; var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = (document.title.split(/[:：]/)[0] || '离线版').slice(0, 30) + '.html'; document.body.appendChild(a); a.click(); a.remove(); };
+  }
+  sec.addEventListener('keydown', function (e) {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    var it = items[st.cur];
+    if (e.key === 'ArrowRight') { go(st.cur + 1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { go(st.cur - 1); e.preventDefault(); }
+    else if (/^[1-6]$/.test(e.key) && it.num === undefined && !st.res[st.cur] && st.ord[st.cur]) { var k = +e.key - 1; if (k < it.o.length) answer(st.ord[st.cur][k]); }
+  });
+  // 自检:逐题按正确答案作答,核对判对、演示步骤是否存在(不留下记录)
+  window.__quizSelfTest = function () {
+    var out = { N: N, bad: [] }, bak = st.res.slice(), cur0 = st.cur;
+    st.res = items.map(function () { return null; }); st.ord = [];
+    for (var i = 0; i < N; i++) {
+      st.cur = i; st.showSum = false; render(); var it = items[i];
+      if (it.num !== undefined) answer(null, String(it.num)); else { st.ord[i] = st.ord[i] || ordFor(i); answer(it.a); }
+      if (!st.res[i] || !st.res[i].ok) out.bad.push('wrong' + i);
+      if (typeof it.step === 'number' && !(window.sim && typeof window.sim.setStep === 'function' && (!window.sim.STEPS || it.step < window.sim.STEPS.length))) out.bad.push('step' + i);
+    }
+    out.score = score().r; st.res = bak; st.cur = cur0; st.ord = []; save(); render(); return out;
+  };
+  // 第一题:跳到第一道未答的题
+  for (var q0 = 0; q0 < N; q0++) if (!st.res[q0]) { st.cur = q0; break; }
+  render();
+})();
+
+</script>
 <script id="mathrender">
 /* 数学公式自动渲染(纯前端,无需联网):把页面文字里的纯文本公式排成分式/根号/上下标。
    只处理 DOM 文字,不碰 <canvas>。规则:
